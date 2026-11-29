@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Students by Major</title>
+    <style>
+        td, th {
+            padding: 10px;
+            text-align: left;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.8/dist/handlebars.min.js"></script>
+</head>
+<body>
+    <h2>Select a Major</h2>
+    <button onclick="showStudents('CIT')">CIT Majors</button>
+    <button onclick="showStudents('BUS')">Business Majors</button>
+    <h3>We filter our dataset by major</h3>
+
+    <div id="results"></div>
+
+    <script id="student-template" type="text/x-handlebars-template">
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Major</th>
+                <th>Midterm</th>
+                <th>Final</th>
+            </tr>
+            {{#each students}}
+            <tr>
+                <td>{{name}}</td>
+                <td>{{major}}</td>
+                <td>{{midterm}}</td>
+                <td>{{final}}</td>
+            </tr>
+            {{/each}}
+        </table>
+    </script>
+
+    <script>
+        async function showStudents(major) {
+            try {
+                var response = await fetch("cit5students.json");
+                if (!response.ok) {
+                    throw new Error("Could not load the student file.");
+                }
+                var students = await response.json();
+                var selectedStudents = [];
+
+                for (var i = 0; i < students.length; i++) {
+                    if (students[i].major == major) {
+                        selectedStudents.push(students[i]);
+                    }
+                }
+
+                var source = document.getElementById("student-template").innerHTML;
+                var template = Handlebars.compile(source);
+                document.getElementById("results").innerHTML =
+                    template({students: selectedStudents});
+            } catch (error) {
+                document.getElementById("results").textContent =
+                    "Unable to load the student data.";
+            }
+        }
+    </script>
+</body>
+</html>
